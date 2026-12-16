@@ -3,7 +3,7 @@ Contributors: managewp, wpmudev
 Tags: links, broken links, internal link, external link, broken images
 Requires at least: 5.2
 Tested up to: 7.1
-Stable tag: 2.4.15.1
+Stable tag: 2.4.15.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -207,6 +207,11 @@ We take plugin security incredibly seriously; if you have a bug or vulnerability
 6. Local Broken Link Checker engine settings
 
 == Changelog ==
+
+= 2.4.15.2 =
+* Fix: The Local link checker now detects broken links in Divi Image, Button and Post Title modules and lets you edit or unlink them.
+* Fix: Fixed a server-side request forgery (SSRF) vulnerability in the Local link checker.
+* Fix: Fixed a cross-site scripting (XSS) vulnerability when highlighting or editing broken links.
 
 = 2.4.15.1 =
 * Improvement: Miscellaneous code improvements and bug fixes
