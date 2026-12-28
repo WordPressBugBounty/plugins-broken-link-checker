@@ -18,6 +18,7 @@ $blc_module_manager = blcModuleManager::getInstance(
 		'link',             //HTML link parser
 		'image',            //HTML image parser
 		'divi',             //Divi shortcode link parser
+		'acf_block',        // ACF block URL parser.
 		'metadata',         //Metadata (custom field) parser
 		'url_field',        //URL field parser
 		'comment',          //Comment container

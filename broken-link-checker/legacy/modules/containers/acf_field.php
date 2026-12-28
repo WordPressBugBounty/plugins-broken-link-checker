@@ -54,33 +54,67 @@ class blcAcfMeta extends blcContainer {
 	}
 
 	/**
+	 * Resolve the configured format for a field name or nested field path.
+	 *
+	 * Containers loaded through the manager's get_containers() carry concrete
+	 * metadata field names/paths, while containers loaded directly for an
+	 * existing link instance carry the configured field-key map.
+	 *
+	 * @param string $field_name Field name or path.
+	 * @return string|null
+	 */
+	private function get_field_format( $field_name ) {
+		if ( isset( $this->fields[ $field_name ] ) ) {
+			return $this->fields[ $field_name ];
+		}
+
+		list( $meta_key ) = blcAcfMetaFieldHelper::split_field_name( $field_name );
+		$reference        = get_metadata( $this->meta_type, $this->container_id, '_' . $meta_key, true );
+
+		if ( is_string( $reference ) ) {
+			$key = blcAcfMetaFieldHelper::normalize_field_reference( $reference );
+			if ( isset( $this->fields[ $key ] ) ) {
+				return $this->fields[ $key ];
+			}
+		}
+
+		$parent_meta_key = blcAcfMetaFieldHelper::get_parent_field_name( $meta_key );
+		if ( '' !== $parent_meta_key ) {
+			$parent_reference = get_metadata( $this->meta_type, $this->container_id, '_' . $parent_meta_key, true );
+
+			if ( is_string( $parent_reference ) ) {
+				$key = blcAcfMetaFieldHelper::normalize_field_reference( $parent_reference );
+				if ( isset( $this->fields[ $key ] ) ) {
+					return $this->fields[ $key ];
+				}
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get the value of the specified metadata field of the object wrapped by this container.
 	 *
 	 * @access protected
 	 *
 	 * @param string $field Field name. If omitted, the value of the default field will be returned.
 	 *
-	 * @return array
+	 * @return mixed
 	 */
 	function get_field( $field = '' ) {
-		global $wpdb;
+		list( $meta_key, $segments ) = blcAcfMetaFieldHelper::split_field_name( $field );
 
-		$meta = get_metadata( 'post', $this->container_id, '_' . $field, true );
-		$key  = explode( '|', str_replace( '_field', '|field', $meta ) );
+		if ( ! empty( $segments ) ) {
+			$value = get_metadata( $this->meta_type, $this->container_id, $meta_key, true );
 
-		if ( is_array( $key ) ) {
-			$key = $key[ count( $key ) - 1 ];
-		} else {
-			$key = $meta;
+			return blcAcfMetaFieldHelper::get_leaf( $value, $segments );
 		}
 
-		if ( ! isset( $this->fields[ $key ] ) ) {
-			$key = $field;
-		}
+		$format               = $this->get_field_format( $meta_key );
+		$get_only_first_field = ( 'acf_field' !== $format );
 
-		$get_only_first_field = ( 'acf_field' !== $this->fields[ $key ] );
-
-		return get_metadata( $this->meta_type, $this->container_id, $field, $get_only_first_field );
+		return get_metadata( $this->meta_type, $this->container_id, $meta_key, $get_only_first_field );
 	}
 
 	/**
@@ -88,14 +122,41 @@ class blcAcfMeta extends blcContainer {
 	 *
 	 * @access protected
 	 *
-	 * @param string $field Meta name.
+	 * @param string $field Meta name or nested field path.
 	 * @param string $new_value New meta value.
 	 * @param string $old_value old meta value.
 	 *
 	 * @return bool|WP_Error True on success, an error object if something went wrong.
 	 */
 	function update_field( $field, $new_value, $old_value = '' ) {
-		$rez = update_metadata( $this->meta_type, $this->container_id, $field, $new_value, $old_value );
+		list( $meta_key, $segments ) = blcAcfMetaFieldHelper::split_field_name( $field );
+
+		if ( ! empty( $segments ) ) {
+			$value = get_metadata( $this->meta_type, $this->container_id, $meta_key, true );
+
+			// Rows can be moved, added or removed after the last scan. Only write when the
+			// path still holds the old value, as update_metadata() does with $prev_value.
+			$is_moved = '' !== $old_value && blcAcfMetaFieldHelper::get_leaf( $value, $segments ) !== $old_value;
+
+			if ( $is_moved || ! is_array( $value ) || ! blcAcfMetaFieldHelper::set_leaf( $value, $segments, $new_value ) ) {
+				return new WP_Error(
+					'metadata_update_failed',
+					sprintf(
+						/* translators: %1$s: field name, %2$s: meta type, %3$d: object id. */
+						__( "Failed to update the nested meta field '%1\$s' on %2\$s [%3\$d]", 'broken-link-checker' ),
+						$field,
+						$this->meta_type,
+						$this->container_id
+					)
+				);
+			}
+
+			$rez = update_metadata( $this->meta_type, $this->container_id, $meta_key, wp_slash( $value ) );
+		} else {
+			// update_metadata() unslashes the new value, but not $prev_value.
+			$rez = update_metadata( $this->meta_type, $this->container_id, $field, wp_slash( $new_value ), $old_value );
+		}
+
 		if ( $rez ) {
 			return true;
 		} else {
@@ -114,18 +175,24 @@ class blcAcfMeta extends blcContainer {
 	 * @return bool|WP_Error True on success, or an error object if something went wrong.
 	 */
 	function unlink( $field_name, $parser, $url, $raw_url = '' ) {
-		//        error_log(print_r('unlink', true));
-		$meta = get_metadata( 'post', $this->container_id, '_' . $field_name, true );
-		$key  = explode( '|', str_replace( '_field', '|field', $meta ) );
+		$format = $this->get_field_format( $field_name );
 
-		if ( is_array( $key ) ) {
-			$key = $key[ count( $key ) - 1 ];
-		}
-		if ( 'acf_field' !== $this->fields[ $key ] ) {
+		if ( 'acf_field' !== $format ) {
 			return parent::unlink( $field_name, $parser, $url, $raw_url );
 		}
 
-		$rez = update_metadata( $this->meta_type, $this->container_id, $field_name, '' );
+		if ( empty( $raw_url ) ) {
+			$raw_url = $url;
+		}
+
+		list( , $segments ) = blcAcfMetaFieldHelper::split_field_name( $field_name );
+
+		if ( ! empty( $segments ) ) {
+			return $this->update_field( $field_name, '', $raw_url );
+		}
+
+		// Passing the old value leaves the row alone if it no longer holds this link.
+		$rez = update_metadata( $this->meta_type, $this->container_id, $field_name, '', $raw_url );
 		if ( $rez ) {
 			return true;
 		} else {
@@ -159,14 +226,9 @@ class blcAcfMeta extends blcContainer {
 		));
 		*/
 
-		$meta = get_metadata( 'post', $this->container_id, '_' . $field_name, true );
-		$key  = explode( '|', str_replace( '_field', '|field', $meta ) );
+		$format = $this->get_field_format( $field_name );
 
-		if ( is_array( $key ) ) {
-			$key = $key[ count( $key ) - 1 ];
-		}
-
-		if ( 'acf_field' !== $this->fields[ $key ] ) {
+		if ( 'acf_field' !== $format ) {
 			return parent::edit_link( $field_name, $parser, $new_url, $old_url, $old_raw_url, $new_text );
 		}
 
@@ -187,9 +249,8 @@ class blcAcfMeta extends blcContainer {
 		}
 
 		//Update the field with the new value returned by the parser.
-		//Notice how $old_raw_url is used instead of $old_value. $old_raw_url contains the entire old
-		//value of the metadata field (see blcMetadataParser::parse()) and thus can be used to
-		//differentiate between multiple meta fields with identical names.
+		//$old_raw_url identifies the value to change, so a row or nested path that no
+		//longer holds it (for example after rows were reordered) is not overwritten.
 		$update_result = $this->update_field( $field_name, $edit_result['content'], $old_raw_url );
 		if ( is_wp_error( $update_result ) ) {
 			return $update_result;
@@ -393,41 +454,414 @@ class blcAcfMeta extends blcContainer {
 	}
 }
 
-class blcAcfExtractedFieldWalker {
+/**
+ * Helpers for mapping selected ACF field keys to scalar metadata leaves.
+ *
+ * ACF Flexible Content and Repeater values are nested arrays stored in one
+ * metadata row. Their leaves are addressed as `meta_key[index][subfield]...`
+ * so the existing scalar parsers and link instances can operate on each leaf
+ * without flattening or rewriting the stored layout.
+ */
+class blcAcfMetaFieldHelper {
 
-	private $keys;
+	/**
+	 * Normalize the field-key reference stored in a `_metaname` row.
+	 *
+	 * @param string $reference Raw reference value.
+	 * @return string
+	 */
+	public static function normalize_field_reference( $reference ) {
+		$parts = explode( '|', str_replace( '_field', '|field', (string) $reference ) );
 
-	private $selected_fields;
-
-	private $url_fields;
-
-	private $html_fields;
-
-	public function __construct( &$keys, $selected_fields, $url_fields, $html_fields ) {
-		$this->keys            = $keys;
-		$this->selected_fields = $selected_fields;
-		$this->url_fields      = $url_fields;
-		$this->html_fields     = $html_fields;
+		return $parts[ count( $parts ) - 1 ];
 	}
 
-	public function walk_function( $item, $key ) {
-		$key = explode( '|', str_replace( '_field', '|field', $key ) );
+	/**
+	 * Whether a raw `_metaname` reference is an ACF field key.
+	 *
+	 * ACF stores the key of every field in the sibling `_metaname` row, so
+	 * metadata can be recognized as an ACF field without the ACF plugin or a
+	 * manually configured field-key list.
+	 *
+	 * @param string $reference Raw field reference value.
+	 * @return bool
+	 */
+	public static function is_acf_field_reference( $reference ) {
+		return is_string( $reference ) && 1 === preg_match( '/^field_[a-zA-Z0-9_]+$/', $reference );
+	}
 
-		if ( is_array( $key ) ) {
-			$key = $key[ count( $key ) - 1 ];
+	/**
+	 * Split a path-qualified field name into its metadata key and path segments.
+	 *
+	 * @param string $field_name Field name, optionally with `[key]` segments.
+	 * @return array{0:string,1:string[]}
+	 */
+	public static function split_field_name( $field_name ) {
+		if ( ! is_string( $field_name ) || false === strpos( $field_name, '[' ) ) {
+			return array( $field_name, array() );
 		}
 
-		if ( in_array( $key, $this->url_fields ) ) {
-			if ( ! filter_var( $item, FILTER_VALIDATE_URL ) === false ) {
-				$this->keys[] = $key;
+		if ( ! preg_match( '/^([^\[]+)((?:\[[^\]]*\])+)$/', $field_name, $matches ) ) {
+			return array( $field_name, array() );
+		}
+
+		preg_match_all( '/\[([^\]]*)\]/', $matches[2], $segments );
+
+		return array( $matches[1], $segments[1] );
+	}
+
+	/**
+	 * Return the parent field name from a flattened Flexible Content row key.
+	 *
+	 * ACF 6 flattened rows use `parent_field_ROWINDEX_subfield` metadata keys.
+	 *
+	 * @param string $field_name Field name or path.
+	 * @return string Parent field name, or an empty string when not a row key.
+	 */
+	public static function get_parent_field_name( $field_name ) {
+		list( $meta_key ) = self::split_field_name( $field_name );
+
+		if ( is_string( $meta_key ) && preg_match( '/^(.+?)_\d+_.+$/', $meta_key, $matches ) ) {
+			return $matches[1];
+		}
+
+		return '';
+	}
+
+	/**
+	 * Collect string leaves from a nested metadata value.
+	 *
+	 * ACF layout selector and field-reference keys are metadata, not content.
+	 *
+	 * @param mixed  $value  Metadata value.
+	 * @param string $path   Current path.
+	 * @param array  $leaves Collected path => string leaves.
+	 * @return void
+	 */
+	private static function collect_string_leaves( $value, $path, array &$leaves ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $key => $item ) {
+				if ( is_string( $key ) && ( 'acf_fc_layout' === $key || 0 === strpos( $key, '_' ) ) ) {
+					continue;
+				}
+
+				self::collect_string_leaves( $item, $path . '[' . $key . ']', $leaves );
+			}
+
+			return;
+		}
+
+		if ( is_string( $value ) ) {
+			$leaves[ $path ] = $value;
+		}
+	}
+
+	/**
+	 * Safely decode a raw metadata value without creating objects.
+	 *
+	 * @param mixed $value Raw metadata value.
+	 * @return mixed|null Decoded value, or null when malformed or object-bearing.
+	 */
+	private static function decode_meta_value( $value ) {
+		if ( ! is_string( $value ) || ! is_serialized( $value ) ) {
+			return $value;
+		}
+
+		$trimmed = trim( $value );
+
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- Metadata traversal must not instantiate objects.
+		$decoded = @unserialize( $trimmed, array( 'allowed_classes' => false ) );
+
+		if ( false === $decoded && 'b:0;' !== $trimmed ) {
+			return null;
+		}
+
+		return self::contains_object( $decoded ) ? null : $decoded;
+	}
+
+	/**
+	 * Recursively check whether a decoded value contains an object.
+	 *
+	 * @param mixed $value Decoded value.
+	 * @return bool
+	 */
+	private static function contains_object( $value ) {
+		if ( is_object( $value ) ) {
+			return true;
+		}
+
+		if ( ! is_array( $value ) ) {
+			return false;
+		}
+
+		foreach ( $value as $item ) {
+			if ( self::contains_object( $item ) ) {
+				return true;
 			}
 		}
 
-		if ( in_array( $key, $this->html_fields ) ) {
-			if ( '' !== $item ) {
-				$this->keys[] = $key;
+		return false;
+	}
+
+	/**
+	 * Resolve the parser format for a string leaf of an ACF field.
+	 *
+	 * Auto-detected fields have no configured format: a URL becomes `acf_field`
+	 * and a string containing an HTML link or media tag becomes `html`.
+	 *
+	 * @param mixed  $leaf   Metadata leaf.
+	 * @param string $format `html`, `acf_field`, or `auto`.
+	 * @return string|null Parser format, or null when the leaf has no links.
+	 */
+	private static function resolve_leaf_format( $leaf, $format ) {
+		if ( ! is_string( $leaf ) || '' === $leaf ) {
+			return null;
+		}
+
+		if ( 'html' === $format ) {
+			return 'html';
+		}
+
+		if ( false !== filter_var( $leaf, FILTER_VALIDATE_URL ) ) {
+			return 'acf_field';
+		}
+
+		if ( 'acf_field' !== $format && preg_match( '/<[a-z][^>]*\s(?:href|src)\s*=/i', $leaf ) ) {
+			return 'html';
+		}
+
+		return null;
+	}
+
+	/**
+	 * Add parseable field names for one ACF metadata field.
+	 *
+	 * @param string $field_name Metadata key.
+	 * @param mixed  $value      Decoded first metadata row value.
+	 * @param string $format     `html`, `acf_field`, or `auto`.
+	 * @param array  $fields     Field map being built.
+	 * @return void
+	 */
+	private static function add_parseable_fields( $field_name, $value, $format, array &$fields ) {
+		if ( is_array( $value ) ) {
+			$leaves = array();
+			self::collect_string_leaves( $value, $field_name, $leaves );
+
+			foreach ( $leaves as $path => $leaf ) {
+				$leaf_format = self::resolve_leaf_format( $leaf, $format );
+				if ( null !== $leaf_format ) {
+					$fields[ $path ] = $leaf_format;
+				}
+			}
+
+			return;
+		}
+
+		$leaf_format = self::resolve_leaf_format( $value, $format );
+		if ( null !== $leaf_format ) {
+			$fields[ $field_name ] = $leaf_format;
+		}
+	}
+
+	/**
+	 * Whether metadata contains rows belonging to a flattened Flexible Content field.
+	 *
+	 * @param array  $meta Metadata for the post.
+	 * @param string $name Parent metadata key.
+	 * @return bool
+	 */
+	private static function has_layout_child_rows( array $meta, $name ) {
+		foreach ( array_keys( $meta ) as $meta_key ) {
+			if ( is_string( $meta_key ) && preg_match( '/^' . preg_quote( $name, '/' ) . '_\d+_./', $meta_key ) ) {
+				return true;
 			}
 		}
+
+		return false;
+	}
+
+	/**
+	 * Build the parseable field map for a post's metadata.
+	 *
+	 * @param array $meta            All metadata for the post.
+	 * @param array $selected_fields Selected field key => format.
+	 * @return array Field name/path => format.
+	 */
+	public static function build_fields( array $meta, array $selected_fields ) {
+		$fields  = array();
+		$layouts = array();
+
+		// Flexible Content stores the active layout names separately from row values.
+		foreach ( $meta as $name => $values ) {
+			if ( ! isset( $meta[ '_' . $name ][0], $values[0] ) || ! is_string( $meta[ '_' . $name ][0] ) ) {
+				continue;
+			}
+
+			$key = self::normalize_field_reference( $meta[ '_' . $name ][0] );
+			if ( ! isset( $selected_fields[ $key ] ) && ! self::is_acf_field_reference( $meta[ '_' . $name ][0] ) ) {
+				continue;
+			}
+
+			$rows = self::decode_meta_value( $values[0] );
+			if ( ! is_array( $rows ) || ! isset( $rows[0] ) ) {
+				continue;
+			}
+
+			foreach ( $rows as $index => $layout ) {
+				if ( ! is_int( $index ) || ! is_string( $layout ) || ! preg_match( '/^[a-zA-Z0-9_-]+$/D', $layout ) ) {
+					continue 2;
+				}
+			}
+
+			// Layout-name lists share the shape of multi-value fields; only
+			// flattened rows confirm this is a Flexible Content parent.
+			if ( ! self::has_layout_child_rows( $meta, $name ) ) {
+				continue;
+			}
+
+			$layouts[ $name ] = $rows;
+		}
+
+		foreach ( $meta as $meta_key => $values ) {
+			if ( ! is_string( $meta_key ) || 0 !== strpos( $meta_key, '_' ) ) {
+				continue;
+			}
+
+			if ( ! is_array( $values ) || ! isset( $values[0] ) || ! is_string( $values[0] ) ) {
+				continue;
+			}
+
+			$field_key = self::normalize_field_reference( $values[0] );
+			$field_name = substr( $meta_key, 1 );
+			if ( isset( $layouts[ $field_name ] ) ) {
+				continue;
+			}
+
+			// An explicit subfield setting takes precedence over its parent.
+			$format = isset( $selected_fields[ $field_key ] ) ? $selected_fields[ $field_key ] : null;
+			if ( null === $format ) {
+				if ( ! self::is_acf_field_reference( $values[0] ) ) {
+					continue;
+				}
+
+				$layout_parent = '';
+				$layout_index  = '';
+				foreach ( $layouts as $parent => $rows ) {
+					if ( preg_match( '/^' . preg_quote( $parent, '/' ) . '_([0-9]+)_./', $field_name, $matches ) ) {
+						$layout_parent = $parent;
+						$layout_index  = $matches[1];
+						break;
+					}
+				}
+
+				if ( '' !== $layout_parent ) {
+					// Rows left over from a layout that is no longer active are skipped.
+					if ( ! isset( $layouts[ $layout_parent ][ $layout_index ] ) ) {
+						continue;
+					}
+
+					$parent_reference = $meta[ '_' . $layout_parent ][0];
+					$parent_key       = self::normalize_field_reference( $parent_reference );
+					$format           = isset( $selected_fields[ $parent_key ] ) ? $selected_fields[ $parent_key ] : ( self::is_acf_field_reference( $parent_reference ) ? 'auto' : null );
+					if ( null === $format ) {
+						continue;
+					}
+				} else {
+					$format = 'auto';
+				}
+			}
+
+			if ( ! isset( $meta[ $field_name ] ) || ! is_array( $meta[ $field_name ] ) || ! array_key_exists( 0, $meta[ $field_name ] ) ) {
+				continue;
+			}
+
+			$value = self::decode_meta_value( $meta[ $field_name ][0] );
+			if ( null === $value ) {
+				continue;
+			}
+
+			self::add_parseable_fields(
+				$field_name,
+				$value,
+				$format,
+				$fields
+			);
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * Whether metadata contains an ACF field or a selected field key.
+	 *
+	 * @param array $meta            All metadata for the post.
+	 * @param array $selected_fields Selected field key => format.
+	 * @return bool
+	 */
+	public static function has_selected_reference( array $meta, array $selected_fields ) {
+		foreach ( $meta as $meta_key => $values ) {
+			if ( ! is_string( $meta_key ) || 0 !== strpos( $meta_key, '_' ) ) {
+				continue;
+			}
+
+			if ( ! is_array( $values ) || ! isset( $values[0] ) || ! is_string( $values[0] ) ) {
+				continue;
+			}
+
+			$field_key = self::normalize_field_reference( $values[0] );
+			if ( isset( $selected_fields[ $field_key ] ) || self::is_acf_field_reference( $values[0] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Read a leaf from a nested array.
+	 *
+	 * @param mixed    $value    Metadata value.
+	 * @param string[] $segments Path segments.
+	 * @return mixed|null Leaf value, or null when the path is missing.
+	 */
+	public static function get_leaf( $value, array $segments ) {
+		foreach ( $segments as $segment ) {
+			if ( ! is_array( $value ) || ! array_key_exists( $segment, $value ) ) {
+				return null;
+			}
+
+			$value = $value[ $segment ];
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Set a leaf in a nested array.
+	 *
+	 * @param mixed    $value     Metadata value, modified in place.
+	 * @param string[] $segments  Path segments.
+	 * @param mixed    $new_value New leaf value.
+	 * @return bool True when the path exists and was updated.
+	 */
+	public static function set_leaf( &$value, array $segments, $new_value ) {
+		$cursor = &$value;
+		$last   = count( $segments ) - 1;
+
+		foreach ( $segments as $index => $segment ) {
+			if ( ! is_array( $cursor ) || ! array_key_exists( $segment, $cursor ) ) {
+				return false;
+			}
+
+			if ( $index === $last ) {
+				$cursor[ $segment ] = $new_value;
+				return true;
+			}
+
+			$cursor = &$cursor[ $segment ];
+		}
+
+		return false;
 	}
 }
 
@@ -478,13 +912,6 @@ class blcAcfMetaManager extends blcContainerManager {
 		return $this->selected_fields;
 	}
 
-	function filterHtmlExtract( $value ) {
-		if ( 'html' === $value ) {
-			return true;
-		}
-		return false;
-	}
-
 	/**
 	 * Instantiate multiple containers of the container type managed by this class.
 	 *
@@ -495,8 +922,6 @@ class blcAcfMetaManager extends blcContainerManager {
 	 * @return array of blcAcfMeta indexed by "container_type|container_id"
 	 */
 	function get_containers( $containers, $purpose = '', $load_wrapped_objects = false ) {
-
-		$containers = $this->make_containers( $containers );
 
 		/*
 		When links from custom fields are displayed in Tools -> Broken Links,
@@ -515,56 +940,28 @@ class blcAcfMetaManager extends blcContainerManager {
 		if ( $preload ) {
 			$post_ids = array();
 			foreach ( $containers as $container ) {
-				$post_ids[] = $container->container_id;
+				$post_ids[] = $container['container_id'];
 			}
 
 			$args = array( 'include' => implode( ',', $post_ids ) );
 			get_posts( $args );
 		}
 
-		$selected_fields = $this->selected_fields;
+		return $this->make_containers( $containers );
+	}
 
-		$html_fields = array_filter( $selected_fields, array( $this, 'filterHtmlExtract' ) );
+	/**
+	 * Resolve row paths for both batch scans and individual link actions.
+	 *
+	 * @param array $container Container data from the synchronization record.
+	 * @return blcAcfMeta
+	 */
+	function get_container( $container ) {
+		$object         = parent::get_container( $container );
+		$meta           = get_metadata( 'post', $object->container_id );
+		$object->fields = blcAcfMetaFieldHelper::build_fields( $meta, $this->selected_fields );
 
-		$url_fields  = array_keys( array_diff( $selected_fields, $html_fields ) );
-		$html_fields = array_keys( $html_fields );
-
-		foreach ( $containers as $key => $container ) {
-
-			$meta   = get_metadata( 'post', $container->container_id );
-			$fields = array();
-
-			foreach ( $meta as $field => $value ) {
-
-				$value = explode( '|', str_replace( '_field', '|field', $value[0] ) );
-
-				if ( ! is_array( $value ) ) {
-					continue;
-				} else {
-
-					$value = $value[ count( $value ) - 1 ];
-
-					if ( in_array( $value, $url_fields ) ) {
-						$field = ltrim( $field, '_' );
-						if ( ! filter_var( $meta[ $field ][0], FILTER_VALIDATE_URL ) === false ) {
-							$fields[ $field ] = 'acf_field';
-						}
-					}
-
-					if ( in_array( $value, $html_fields ) ) {
-						$field = ltrim( $field, '_' );
-						if ( '' !== $meta[ $field ][0] ) {
-							$fields[ $field ] = 'html';
-						}
-					}
-				}
-			}
-
-			$containers[ $key ]->fields = $fields;
-
-		}
-
-		return $containers;
+		return $object;
 	}
 
 	/**
@@ -648,6 +1045,27 @@ class blcAcfMetaManager extends blcContainerManager {
 	}
 
 	/**
+	 * Queue the ACF fields of every post for parsing.
+	 *
+	 * resynch() only picks up new and modified posts. When the set of detected
+	 * fields changes, posts that were already parsed have to be parsed again too.
+	 *
+	 * @return void
+	 */
+	function activated() {
+		global $wpdb;
+		/** @var wpdb $wpdb */
+
+		$this->resynch();
+		$wpdb->update(
+			$wpdb->prefix . 'blc_synch',
+			array( 'synched' => 0 ),
+			array( 'container_type' => $this->container_type )
+		);
+		blc_got_unsynched_items();
+	}
+
+	/**
 	 * Mark custom fields as unsynched when they're modified or deleted.
 	 *
 	 * @param $post_id
@@ -659,58 +1077,20 @@ class blcAcfMetaManager extends blcContainerManager {
 		global $wpdb;
 		/** @var wpdb $wpdb */
 
-		if ( empty( $this->selected_fields ) ) {
-			return;
-		}
-
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! is_int( $post_id ) ) {
 			return;
 		}
 
-		$selected_fields = $this->selected_fields;
+		$meta = get_metadata( 'post', $post_id );
 
-		$html_fields = array_filter( $selected_fields, array( $this, 'filterHtmlExtract' ) );
-
-		$url_fields = array_keys( array_diff( $selected_fields, $html_fields ) );
-
-		$html_fields     = array_keys( $html_fields );
-		$selected_fields = array_keys( $selected_fields );
-
-		$meta   = get_metadata( 'post', $post_id );
-		$fields = array();
-
-		foreach ( $meta as $field => $value ) {
-
-			$value = explode( '|', str_replace( '_field', '|field', $value[0] ) );
-
-			if ( ! is_array( $value ) ) {
-				continue;
-			} else {
-
-				$value = $value[ count( $value ) - 1 ];
-
-				if ( in_array( $value, $url_fields ) ) {
-					$field = ltrim( $field, '_' );
-					if ( ! filter_var( $meta[ $field ][0], FILTER_VALIDATE_URL ) === false ) {
-						$fields[ $field ] = 'acf_field';
-					}
-				}
-
-				if ( in_array( $value, $html_fields ) ) {
-					$field = ltrim( $field, '_' );
-					if ( '' != $meta[ $field ][0] ) {
-						$fields[ $field ] = 'html';
-					}
-				}
-			}
-		}
-
-		if ( empty( $fields ) ) {
+		if ( ! blcAcfMetaFieldHelper::has_selected_reference( $meta, $this->selected_fields ) ) {
 			return;
 		}
 
 		$container = blcContainerHelper::get_container( array( $this->container_type, intval( $post_id ) ) );
-		$container->mark_as_unsynched();
+		if ( $container ) {
+			$container->mark_as_unsynched();
+		}
 
 	}
 

@@ -237,14 +237,20 @@ class Main extends Base {
 	/**
 	 * Executes in all post meta values by post id.
 	 *
+	 * ACF stores each sub-field in its own row, so every ACF row that holds the link is
+	 * updated. For any other meta, only the first changed row is updated, as before.
+	 *
 	 * @param int $post_id
 	 *
-	 * @return false|void
+	 * @return bool True when at least one meta value was updated.
 	 */
 	public function execute_in_post_meta_values( int $post_id = 0 ) {
 		if ( empty( $post_id ) ) {
 			return false;
 		}
+
+		$updated       = false;
+		$other_updated = false;
 
 		$processor = $this->get_processor();
 		if ( is_wp_error( $processor ) ) {
@@ -253,6 +259,9 @@ class Main extends Base {
 
 		$link = $this->get_link_object();
 
+		$old_link = $link->get_link();
+		$new_link = $link->get_new_link();
+
 		// The `wpmudev_blc_process_extensive` filter is returned in `Utilities::process_extensive()`.
 		if ( Utilities::process_extensive() ) {
 			global $wpdb;
@@ -260,16 +269,18 @@ class Main extends Base {
 			$query = $wpdb->prepare(
 				"SELECT meta_key, meta_value as content FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_value LIKE %s",
 				$post_id,
-				'%' . $wpdb->esc_like( $link->get_link() ) . '%'
+				'%' . $wpdb->esc_like( $old_link ) . '%'
 			);
 			$metas = $wpdb->get_results( $query );
 
 			if ( ! empty( $metas ) ) {
-
-				$old_link = $link->get_link();
-				$new_link = $link->get_new_link();
-
 				foreach ( $metas as $meta ) {
+					$is_acf = $this->is_acf_meta_key( $post_id, $meta->meta_key );
+
+					if ( ! $is_acf && $other_updated ) {
+						continue;
+					}
+
 					// The query returns the raw stored value. Decode it the way get_post_meta() would,
 					// so the processor never edits serialized text directly: doing so leaves stale
 					// string lengths behind, and the value can no longer be decoded.
@@ -280,11 +291,12 @@ class Main extends Base {
 						continue;
 					}
 
-					$new_content = $this->execute_in_meta_value( $content, $processor, $old_link, $new_link );
+					$new_content = $this->execute_in_meta_value( $content, $processor, $old_link, $new_link, $is_acf );
 					$new_content = apply_filters( 'wpmudev_blc_link_action_post_meta_content', $new_content, $post_id, $meta->meta_key, $this->link );
 
 					if ( $new_content !== $content ) {
-						return update_post_meta( $post_id, sanitize_key( $meta->meta_key ), $new_content );
+						$updated       = $this->save_post_meta_value( $post_id, $meta->meta_key, $new_content, $is_acf ) || $updated;
+						$other_updated = $other_updated || ! $is_acf;
 					}
 				}
 			}
@@ -294,30 +306,144 @@ class Main extends Base {
 				array()
 			);
 
-			if ( empty( $supported_meta_keys ) ) {
+			$acf_meta_keys = $this->get_acf_meta_keys_with_link( $post_id, $old_link );
+			$meta_keys     = array_values( array_unique( array_merge( $supported_meta_keys, $acf_meta_keys ) ) );
+
+			if ( empty( $meta_keys ) ) {
 				return false;
 			}
 
-			$old_link = $link->get_link();
-			$new_link = $link->get_new_link();
-			foreach ( $supported_meta_keys as $meta_key ) {
-				$content = get_post_meta( $post_id, sanitize_key( $meta_key ), true );
+			foreach ( $meta_keys as $meta_key ) {
+				$is_acf = in_array( $meta_key, $acf_meta_keys, true );
 
-				if ( is_string( $content ) ) {
-					$new_content = $this->get_processor()->execute( $content, $this->link->get_link(), $this->link->get_new_link() );
+				if ( ! $is_acf && $other_updated ) {
+					continue;
+				}
+
+				if ( $is_acf ) {
+					$raw_content = $this->get_raw_post_meta_value( $post_id, $meta_key );
+					if ( null === $raw_content ) {
+						continue;
+					}
+
+					$content = $this->decode_meta_value( $raw_content );
+					if ( is_wp_error( $content ) ) {
+						continue;
+					}
+				} else {
+					$content = get_post_meta( $post_id, $meta_key, true );
+				}
+
+				if ( $is_acf ) {
+					$new_content = $this->execute_in_meta_value( $content, $processor, $old_link, $new_link, true );
+				} elseif ( is_string( $content ) ) {
+					$new_content = $processor->execute( $content, $old_link, $new_link );
 				} else {
 					// If content is not a string, we cannot process it, so we return it as is.
 					$new_content = $content;
 				}
+
 				$new_content = apply_filters( 'wpmudev_blc_link_action_post_meta_content', $new_content, $post_id, $meta_key, $this->link );
 
 				if ( $new_content !== $content ) {
-					return update_post_meta( $post_id, sanitize_key( $meta_key ), $new_content );
+					$updated       = $this->save_post_meta_value( $post_id, $meta_key, $new_content, $is_acf ) || $updated;
+					$other_updated = $other_updated || ! $is_acf;
 				}
 			}
 		}
 
-		return false;
+		return $updated;
+	}
+
+	/**
+	 * Saves a processed post meta value.
+	 *
+	 * Core's update_post_meta() expects slashed data and strips one level of backslashes. ACF values
+	 * come straight from the database, so they are slashed here. Other values are passed on
+	 * unchanged, because page builder integrations may already return slashed content.
+	 *
+	 * @param int    $post_id  Post id.
+	 * @param string $meta_key Metadata key.
+	 * @param mixed  $value    Processed value.
+	 * @param bool   $is_acf   Whether the value belongs to an ACF field.
+	 * @return bool Whether the value was saved.
+	 */
+	protected function save_post_meta_value( int $post_id, string $meta_key, $value, bool $is_acf ) {
+		return (bool) update_post_meta( $post_id, $meta_key, $is_acf ? wp_slash( $value ) : $value );
+	}
+
+	/**
+	 * Raw database value for the first post metadata row with a given key.
+	 *
+	 * @param int    $post_id  Post id.
+	 * @param string $meta_key Metadata key.
+	 * @return string|null
+	 */
+	protected function get_raw_post_meta_value( int $post_id, string $meta_key ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw metadata lookup for a single post during an explicit link action.
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key=%s ORDER BY meta_id ASC LIMIT 1",
+				$post_id,
+				$meta_key
+			)
+		);
+	}
+
+	/**
+	 * Whether a post metadata key is an ACF field value row.
+	 *
+	 * ACF stores the field key reference in the sibling `_metakey` row. This lets
+	 * cloud actions find ACF metadata without loading the ACF plugin or requiring
+	 * the local-only field list.
+	 *
+	 * @param int    $post_id  Post id.
+	 * @param string $meta_key Metadata key.
+	 * @return bool
+	 */
+	protected function is_acf_meta_key( int $post_id, string $meta_key ) {
+		if ( $post_id <= 0 || '' === $meta_key || '_' === $meta_key[0] ) {
+			return false;
+		}
+
+		$reference = get_post_meta( $post_id, '_' . $meta_key, true );
+
+		return is_string( $reference ) && 0 === strpos( $reference, 'field_' );
+	}
+
+	/**
+	 * Find ACF metadata keys on a post whose stored value mentions the link.
+	 *
+	 * @param int    $post_id  Post id.
+	 * @param string $old_link Link being actioned.
+	 * @return string[]
+	 */
+	protected function get_acf_meta_keys_with_link( int $post_id, string $old_link ) {
+		global $wpdb;
+
+		if ( $post_id <= 0 || '' === $old_link ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Finds candidate ACF metadata rows for one post during an explicit link action.
+		$candidate_keys = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT meta_key FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_value LIKE %s",
+				$post_id,
+				'%' . $wpdb->esc_like( $old_link ) . '%'
+			)
+		);
+
+		$acf_keys = array();
+		foreach ( $candidate_keys as $meta_key ) {
+			if ( $this->is_acf_meta_key( $post_id, $meta_key ) ) {
+				$acf_keys[] = $meta_key;
+			}
+		}
+
+		return $acf_keys;
 	}
 
 	/**
@@ -356,29 +482,64 @@ class Main extends Base {
 	 * Runs the processor on every string within a decoded meta value that holds the link.
 	 *
 	 * Strings that do not hold the link are skipped so the processor cannot reformat them.
+	 * ACF metadata can also store the link as a scalar URL leaf (for example a Link
+	 * field's `url` value); those leaves are replaced or cleared when the HTML processor
+	 * does not find an anchor to rewrite.
 	 *
 	 * @param mixed          $value     The decoded meta value.
 	 * @param Link_Processor $processor The processor for the current action.
 	 * @param string         $old_link  The link being actioned.
 	 * @param string         $new_link  The replacement link (empty for unlink).
+	 * @param bool           $is_acf    Whether the value belongs to an ACF field.
 	 * @return mixed The processed value.
 	 */
-	protected function execute_in_meta_value( $value, $processor, $old_link, $new_link ) {
+	protected function execute_in_meta_value( $value, $processor, $old_link, $new_link, $is_acf = false ) {
 		if ( is_string( $value ) ) {
 			if ( '' === $value || false === stripos( $value, $old_link ) ) {
 				return $value;
 			}
 
-			return $processor->execute( $value, $old_link, $new_link );
+			$processed = $processor->execute( $value, $old_link, $new_link );
+			if ( $processed !== $value ) {
+				return $processed;
+			}
+
+			if ( $is_acf && $this->is_exact_acf_url_value( $value, $old_link ) ) {
+				$type = $this->get_link_object()->get_type();
+
+				if ( 'replace' === $type ) {
+					return $new_link;
+				}
+
+				if ( 'unlink' === $type ) {
+					return '';
+				}
+			}
+
+			return $value;
 		}
 
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $item ) {
-				$value[ $key ] = $this->execute_in_meta_value( $item, $processor, $old_link, $new_link );
+				$value[ $key ] = $this->execute_in_meta_value( $item, $processor, $old_link, $new_link, $is_acf );
 			}
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Whether a string leaf is the exact ACF URL being actioned.
+	 *
+	 * @param string $value    Leaf value.
+	 * @param string $old_link Link being actioned.
+	 * @return bool
+	 */
+	protected function is_exact_acf_url_value( string $value, string $old_link ) {
+		$value = untrailingslashit( trim( $value, '\'" ' ) );
+		$link  = untrailingslashit( trim( $old_link, '\'" ' ) );
+
+		return '' !== $link && 0 === strcasecmp( $value, $link );
 	}
 
 	/**
@@ -660,34 +821,75 @@ class Main extends Base {
 		return $this->execute_in_meta_table( 'user', $meta_id, $content );
 	}
 
+	/**
+	 * Executes link action in a metadata row by meta id.
+	 *
+	 * @param string|null $type    Metadata type (`user` or `post`).
+	 * @param int|null    $meta_id Metadata row id.
+	 * @param string|null $content Optional raw metadata value.
+	 * @return int|bool Meta id on update, false otherwise.
+	 */
 	public function execute_in_meta_table( string $type = null, int $meta_id = null, string $content = null ) {
-		if ( empty( $meta_id ) || ! in_array( $type, array( 'user', 'post' ) ) ) {
+		global $wpdb;
+
+		if ( empty( $meta_id ) || ! in_array( $type, array( 'user', 'post' ), true ) ) {
+			return false;
+		}
+
+		$table     = 'user' === $type ? $wpdb->usermeta : $wpdb->postmeta;
+		$id_column = 'user' === $type ? 'umeta_id' : 'meta_id';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the raw row for one metadata id so serialized data and objects are not instantiated by WordPress.
+		$meta = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE {$id_column} = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$meta_id
+			),
+			ARRAY_A
+		);
+
+		if ( empty( $meta ) ) {
 			return false;
 		}
 
 		if ( empty( $content ) ) {
-			$meta    = get_metadata_by_mid( $type, $meta_id );
-			$content = property_exists( $meta, 'meta_value' ) ? $meta->meta_value : null;
+			$content = $meta['meta_value'] ?? null;
 		}
 
-		if ( ! empty( $content ) ) {
-			$processor = $this->get_processor();
-
-			if ( is_wp_error( $processor ) ) {
-				return false;
-			}
-
-			$link        = $this->get_link_object();
-			$new_content = $processor->execute(
-				$content,
-				$link->get_link(),
-				$link->get_new_link()
-			);
-
-			return update_metadata_by_mid( $type, $meta_id, $new_content );
+		if ( empty( $content ) && '0' !== $content ) {
+			return false;
 		}
 
-		return false;
+		$value = $this->decode_meta_value( (string) $content );
+		if ( is_wp_error( $value ) ) {
+			return false;
+		}
+
+		$processor = $this->get_processor();
+		if ( is_wp_error( $processor ) ) {
+			return false;
+		}
+
+		$link   = $this->get_link_object();
+		$is_acf = false;
+
+		if ( 'post' === $type && ! empty( $meta['post_id'] ) ) {
+			$is_acf = $this->is_acf_meta_key( intval( $meta['post_id'] ), (string) $meta['meta_key'] );
+		}
+
+		$new_value = $this->execute_in_meta_value(
+			$value,
+			$processor,
+			$link->get_link(),
+			$link->get_new_link(),
+			$is_acf
+		);
+
+		if ( $new_value === $value ) {
+			return false;
+		}
+
+		return update_metadata_by_mid( $type, $meta_id, $new_value );
 	}
 
 	/**

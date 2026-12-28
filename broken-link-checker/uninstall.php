@@ -15,6 +15,7 @@ if ( defined( 'ABSPATH' ) && defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	// Remove the plugin's settings & installation log.
 	delete_option( 'wsblc_options' );
 	delete_option( 'blc_activation_enabled' );
+	delete_option( 'blc_acf_field_auto_activated' );
 	delete_option( 'blc_installation_log' );
 
 	// Remove migrated flag.

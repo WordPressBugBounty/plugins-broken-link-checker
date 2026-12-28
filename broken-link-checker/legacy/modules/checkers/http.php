@@ -639,6 +639,7 @@ class blcCurlHttp extends blcHttpCheckerBase {
 
 			// With redirect following disabled, cURL resolves the target for us.
 			$next_url = empty( $response['info']['redirect_url'] ) ? '' : $response['info']['redirect_url'];
+			$next_url = blcUtility::encode_unsafe_url_characters( $next_url );
 			if ( '' === $next_url ) {
 				break;
 			}
@@ -1175,6 +1176,7 @@ class blcWPHttp extends blcHttpCheckerBase {
 			}
 
 			$next_url = WP_Http::make_absolute_url( $location, $request_url );
+			$next_url = blcUtility::encode_unsafe_url_characters( $next_url );
 
 			// The same guard the starting URL went through, applied to every hop.
 			$validated_url = wp_http_validate_url( $next_url );

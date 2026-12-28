@@ -286,9 +286,9 @@ if ( ! function_exists( 'blc_sanitize_custom_css' ) ) {
 
 			// Load the modules that want to be executed in all contexts
 			if ( is_object( $blc_module_manager ) && method_exists( $blc_module_manager, 'load_modules' ) ) {
-				// Activate Divi on existing Local installs with a saved module list.
-				$blc_module_manager->activate( 'divi' );
+				$blc_module_manager->activate_required_parsers();
 				$blc_module_manager->load_modules();
+				$blc_module_manager->maybe_activate_acf_field_scanning();
 			}
 
 			if ( is_admin() || defined( 'DOING_CRON' ) ) {

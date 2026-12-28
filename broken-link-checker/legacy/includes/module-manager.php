@@ -2,6 +2,54 @@
 
 class blcModuleManager {
 
+	/**
+	 * Enable parsers added after existing Local installs saved their module list.
+	 */
+	public function activate_required_parsers() {
+		$this->activate( 'divi' );
+		$this->activate( 'acf_block' );
+	}
+
+	/**
+	 * Whether Advanced Custom Fields is active.
+	 *
+	 * @return bool
+	 */
+	public static function is_acf_active() {
+		return (bool) apply_filters(
+			'wpmudev_blc_acf_active',
+			class_exists( 'ACF' ) || function_exists( 'acf_get_field' ) || function_exists( 'acf_register_block_type' )
+		);
+	}
+
+	/**
+	 * Enable automatic ACF field scanning once for existing installations.
+	 *
+	 * The option records that the one-time automatic activation ran, so a user
+	 * who later disables the ACF fields module is not overridden on every load.
+	 * Version 2 also rescans existing posts when the module was already active,
+	 * because they were parsed before ACF fields were detected automatically.
+	 *
+	 * @return void
+	 */
+	public function maybe_activate_acf_field_scanning() {
+		$version = (int) get_option( 'blc_acf_field_auto_activated' );
+		if ( $version >= 2 || ! self::is_acf_active() ) {
+			return;
+		}
+
+		update_option( 'blc_acf_field_auto_activated', 2, false );
+
+		if ( $this->is_active( 'acf_field' ) ) {
+			$module = $this->get_module( 'acf_field' );
+			if ( $module ) {
+				$module->activated();
+			}
+		} elseif ( 0 === $version ) {
+			$this->activate( 'acf_field' );
+		}
+	}
+
 	/* @var blcConfigurationManager */
 	var $plugin_conf;
 	var $module_dir = '';
@@ -376,7 +424,7 @@ class blcModuleManager {
 		if ( ! empty( $this->plugin_conf->options['custom_fields'] ) ) {
 			$default_containers[] = 'custom_field';
 		}
-		if ( ! empty( $this->plugin_conf->options['acf_fields'] ) ) {
+		if ( ! empty( $this->plugin_conf->options['acf_fields'] ) || self::is_acf_active() ) {
 			$default_containers[] = 'acf_field';
 		}
 

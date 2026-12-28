@@ -427,6 +427,74 @@ if ( ! class_exists( 'blcUtility' ) ) {
 			return  $min + ( ( $max - $min ) * ( $hash / ( pow( 2, $bytes_to_use * 8 ) - 1 ) ) );
 		}
 
+		/**
+		 * Percent-encode characters that are not valid in a URL.
+		 *
+		 * The authority is handled separately from the path, query and fragment
+		 * so an internationalized hostname (for example münchen.example) is
+		 * preserved as-is and can still be converted to punycode when checked.
+		 * IPv6 brackets in the authority stay literal as well. Existing
+		 * percent-encoded sequences are left alone, which makes this function
+		 * idempotent.
+		 *
+		 * @param string $url URL to normalize.
+		 * @return string URL with unsafe characters percent-encoded.
+		 */
+		public static function encode_unsafe_url_characters( $url ) {
+			$url              = (string) $url;
+			$authority_length = preg_match( '~^(?:[a-z][a-z0-9+.-]*:)?//[^/?#]*~i', $url, $matches ) ? strlen( $matches[0] ) : 0;
+			$authority        = substr( $url, 0, $authority_length );
+			$rest             = substr( $url, $authority_length );
+
+			return self::encode_url_part( $authority, true ) . self::encode_url_part( $rest, false );
+		}
+
+		/**
+		 * Encode unsafe bytes in one part of a URL.
+		 *
+		 * @param string $part      URL part to encode.
+		 * @param bool   $authority Whether the part is the authority prefix.
+		 * @return string Encoded part.
+		 */
+		private static function encode_url_part( $part, $authority ) {
+			if ( '' === $part ) {
+				return '';
+			}
+
+			$allowed = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#@!$&()*+,;=';
+			if ( $authority ) {
+				// IPv6 literal brackets are valid in the authority.
+				$allowed .= '[]';
+			}
+
+			// Valid percent-encoded triplets and allowed ASCII characters pass through.
+			// Percent signs that are not part of a triplet fall through and become %25.
+			$pattern = '~%[0-9A-Fa-f]{2}|[' . preg_quote( $allowed, '~' ) . ']|[\s\S]~';
+
+			return preg_replace_callback(
+				$pattern,
+				static function ( $matches ) use ( $allowed, $authority ) {
+					$token = $matches[0];
+
+					if ( 3 === strlen( $token ) && '%' === $token[0] ) {
+						return $token;
+					}
+
+					if ( 1 === strlen( $token ) && false !== strpos( $allowed, $token ) ) {
+						return $token;
+					}
+
+					// Non-ASCII bytes in the authority form the internationalized hostname.
+					if ( $authority && 1 === strlen( $token ) && ord( $token ) >= 0x80 ) {
+						return $token;
+					}
+
+					return rawurlencode( $token );
+				},
+				$part
+			);
+		}
+
 	}//class
 
 }//class_exists

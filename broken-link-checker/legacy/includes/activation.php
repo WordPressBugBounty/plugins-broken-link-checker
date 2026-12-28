@@ -113,7 +113,7 @@ if ( isset( $blc_config_manager->options['check_comment_links'] ) ) {
 if ( empty( $blc_config_manager->options['custom_fields'] ) ) {
 	$moduleManager->deactivate( 'custom_field' );
 }
-if ( empty( $blc_config_manager->options['acf_fields'] ) ) {
+if ( empty( $blc_config_manager->options['acf_fields'] ) && ! blcModuleManager::is_acf_active() ) {
 	$moduleManager->deactivate( 'acf_field' );
 }
 

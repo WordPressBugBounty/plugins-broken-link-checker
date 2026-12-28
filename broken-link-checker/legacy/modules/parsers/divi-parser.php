@@ -182,22 +182,15 @@ class BLC_Divi_Parser extends blcParser {
 	}
 
 	/**
-	 * Encode brackets in the URL data while preserving its authority.
+	 * Percent-encode unsafe characters in a replacement URL before storing it
+	 * in a shortcode attribute, preserving internationalized hostnames and IPv6
+	 * authority brackets.
 	 *
 	 * @param string $url Replacement URL.
 	 * @return string
 	 */
 	public function normalize_edited_url( $url ) {
-		$url              = str_replace( '"', '%22', $url );
-		$authority_length = $this->get_url_authority_length( $url );
-
-		return substr( $url, 0, $authority_length ) . strtr(
-			substr( $url, $authority_length ),
-			array(
-				'[' => '%5B',
-				']' => '%5D',
-			)
-		);
+		return blcUtility::encode_unsafe_url_characters( $url );
 	}
 
 	/**

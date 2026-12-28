@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T13:43:10+00:00\n"
-"Project-Id-Version: Broken Link Checker 2.4.15.2\n"
+"POT-Creation-Date: 2026-12-25T16:57:55+00:00\n"
+"Project-Id-Version: Broken Link Checker 2.4.15.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
@@ -20,7 +20,7 @@ msgstr ""
 #: app/emails/recipient-activation/class-controller.php:92
 #: app/emails/scan-report/class-controller.php:110
 #: core/external/plugins-cross-sell-page/core/plugins-list.php:116
-#: legacy/core/core.php:4298
+#: legacy/core/core.php:4297
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/resultsArea.js:248
 msgid "Broken Link Checker"
 msgstr ""
@@ -91,17 +91,17 @@ msgid "Cloud-based Broken Link Checker is currently active on your site. <a href
 msgstr ""
 
 #: app/admin-notices/multisite/class-controller.php:113
-#: legacy/core/core.php:3066
-#: legacy/core/core.php:3527
-#: legacy/core/core.php:3636
-#: legacy/core/core.php:3691
-#: legacy/core/core.php:3706
-#: legacy/core/core.php:3753
-#: legacy/core/core.php:3841
-#: legacy/core/core.php:3880
-#: legacy/core/core.php:4010
-#: legacy/core/core.php:4074
-#: legacy/core/core.php:4158
+#: legacy/core/core.php:3065
+#: legacy/core/core.php:3526
+#: legacy/core/core.php:3635
+#: legacy/core/core.php:3690
+#: legacy/core/core.php:3705
+#: legacy/core/core.php:3752
+#: legacy/core/core.php:3840
+#: legacy/core/core.php:3879
+#: legacy/core/core.php:4009
+#: legacy/core/core.php:4073
+#: legacy/core/core.php:4157
 #: legacy/includes/screen-options/screen-options.php:185
 msgid "You're not allowed to do that!"
 msgstr ""
@@ -203,19 +203,19 @@ msgstr ""
 msgid "Missing Full Site Target Table"
 msgstr ""
 
-#: app/broken-links-actions/processors/class-main.php:345
+#: app/broken-links-actions/processors/class-main.php:471
 msgid "Meta value could not be decoded."
 msgstr ""
 
-#: app/broken-links-actions/processors/class-main.php:349
+#: app/broken-links-actions/processors/class-main.php:475
 msgid "Meta value contains an object."
 msgstr ""
 
-#: app/broken-links-actions/processors/class-main.php:717
+#: app/broken-links-actions/processors/class-main.php:919
 msgid "Missing link"
 msgstr ""
 
-#: app/broken-links-actions/processors/class-main.php:729
+#: app/broken-links-actions/processors/class-main.php:931
 msgid "Unmapped action"
 msgstr ""
 
@@ -320,7 +320,7 @@ msgid "BLC Report"
 msgstr ""
 
 #: app/emails/scan-report/class-view.php:157
-#: legacy/core/core.php:1094
+#: legacy/core/core.php:1093
 #: legacy/includes/admin/table-printer.php:251
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/activeScheduleRow.js:282
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/inactiveScheduleRow.js:36
@@ -1095,597 +1095,597 @@ msgctxt "link action; replace one redirect with a direct link"
 msgid "Fix redirect"
 msgstr ""
 
-#: legacy/core/core.php:938
+#: legacy/core/core.php:937
 msgid "Settings saved."
 msgstr ""
 
-#: legacy/core/core.php:955
+#: legacy/core/core.php:954
 msgid "Complete site recheck started."
 msgstr ""
 
-#: legacy/core/core.php:978
+#: legacy/core/core.php:977
 msgid "General"
 msgstr ""
 
-#: legacy/core/core.php:979
+#: legacy/core/core.php:978
 msgid "Look For Links In"
 msgstr ""
 
-#: legacy/core/core.php:980
+#: legacy/core/core.php:979
 msgid "Which Links To Check"
 msgstr ""
 
-#: legacy/core/core.php:981
+#: legacy/core/core.php:980
 msgid "Protocols & APIs"
 msgstr ""
 
-#: legacy/core/core.php:982
+#: legacy/core/core.php:981
 msgid "Advanced"
 msgstr ""
 
-#: legacy/core/core.php:997
+#: legacy/core/core.php:996
 msgid "Skip to main content"
 msgstr ""
 
-#: legacy/core/core.php:1017
+#: legacy/core/core.php:1016
 msgid "Settings sections"
 msgstr ""
 
-#: legacy/core/core.php:1099
+#: legacy/core/core.php:1098
 #: legacy/includes/admin/options-page-js.php:58
 msgid "Show debug info"
 msgstr ""
 
-#: legacy/core/core.php:1127
+#: legacy/core/core.php:1126
 msgid "Check each link"
 msgstr ""
 
-#: legacy/core/core.php:1132
+#: legacy/core/core.php:1131
 #, php-format
 msgid "Every %s hours"
 msgstr ""
 
-#: legacy/core/core.php:1135
+#: legacy/core/core.php:1134
 msgid "Check frequency in hours"
 msgstr ""
 
-#: legacy/core/core.php:1142
+#: legacy/core/core.php:1141
 msgid "Existing links will be checked this often. New links will usually be checked ASAP."
 msgstr ""
 
-#: legacy/core/core.php:1149
+#: legacy/core/core.php:1148
 msgid "E-mail notifications"
 msgstr ""
 
-#: legacy/core/core.php:1161
+#: legacy/core/core.php:1160
 msgid "Send me e-mail notifications about newly detected broken links"
 msgstr ""
 
-#: legacy/core/core.php:1175
+#: legacy/core/core.php:1174
 msgid "Send authors e-mail notifications about broken links in their posts"
 msgstr ""
 
-#: legacy/core/core.php:1182
+#: legacy/core/core.php:1181
 msgid "Notification e-mail address"
 msgstr ""
 
-#: legacy/core/core.php:1186
+#: legacy/core/core.php:1185
 msgid "Email address for notifications"
 msgstr ""
 
-#: legacy/core/core.php:1196
+#: legacy/core/core.php:1195
 msgid "Leave empty to use the e-mail address specified in Settings &rarr; General."
 msgstr ""
 
-#: legacy/core/core.php:1204
+#: legacy/core/core.php:1203
 msgctxt "settings page"
 msgid "Control external links"
 msgstr ""
 
-#: legacy/core/core.php:1211
+#: legacy/core/core.php:1210
 #, php-format
 msgid "Configure <a target=\"_blank\" href=\"%s\">External Links</a> settings."
 msgstr ""
 
-#: legacy/core/core.php:1216
+#: legacy/core/core.php:1215
 #, php-format
 msgid "Install the free <a href=\"%s\" class=\"thickbox open-plugin-details-modal\">External Links plugin</a> to control if external links open in a new tab, and their nofollow, noopener and UGC options."
 msgstr ""
 
-#: legacy/core/core.php:1220
+#: legacy/core/core.php:1219
 msgid "It's used on over 80,000 sites just like yours."
 msgstr ""
 
-#: legacy/core/core.php:1228
+#: legacy/core/core.php:1227
 msgid "Link tweaks"
 msgstr ""
 
-#: legacy/core/core.php:1240
+#: legacy/core/core.php:1239
 msgid "Apply custom formatting to broken links"
 msgstr ""
 
-#: legacy/core/core.php:1247
-#: legacy/core/core.php:1294
+#: legacy/core/core.php:1246
+#: legacy/core/core.php:1293
 msgid "Edit CSS"
 msgstr ""
 
-#: legacy/core/core.php:1259
+#: legacy/core/core.php:1258
 msgid "Custom CSS for broken links"
 msgstr ""
 
-#: legacy/core/core.php:1269
+#: legacy/core/core.php:1268
 #, php-format
 msgid "Example : Lorem ipsum <a %s>broken link</a>, dolor sit amet."
 msgstr ""
 
-#: legacy/core/core.php:1272
-#: legacy/core/core.php:1320
+#: legacy/core/core.php:1271
+#: legacy/core/core.php:1319
 msgid "Click \"Save Changes\" to update example output."
 msgstr ""
 
-#: legacy/core/core.php:1287
+#: legacy/core/core.php:1286
 msgid "Apply custom formatting to removed links"
 msgstr ""
 
-#: legacy/core/core.php:1306
+#: legacy/core/core.php:1305
 msgid "Custom CSS for removed links"
 msgstr ""
 
-#: legacy/core/core.php:1317
+#: legacy/core/core.php:1316
 #, php-format
 msgid "Example : Lorem ipsum <span %s>removed link</span>, dolor sit amet."
 msgstr ""
 
-#: legacy/core/core.php:1336
+#: legacy/core/core.php:1335
 msgid "Stop search engines from following broken links"
 msgstr ""
 
-#: legacy/core/core.php:1342
+#: legacy/core/core.php:1341
 msgctxt "\"Link tweaks\" settings"
 msgid "These settings only apply to the content of posts, not comments or custom fields."
 msgstr ""
 
-#: legacy/core/core.php:1353
+#: legacy/core/core.php:1352
 msgctxt "settings page"
 msgid "Suggestions"
 msgstr ""
 
-#: legacy/core/core.php:1359
+#: legacy/core/core.php:1358
 msgid "Suggest alternatives to broken links"
 msgstr ""
 
-#: legacy/core/core.php:1365
+#: legacy/core/core.php:1364
 msgctxt "settings page"
 msgid "Warnings"
 msgstr ""
 
-#: legacy/core/core.php:1370
+#: legacy/core/core.php:1369
 msgid "Show uncertain or minor problems as \"warnings\" instead of \"broken\""
 msgstr ""
 
-#: legacy/core/core.php:1374
+#: legacy/core/core.php:1373
 msgid "Turning off this option will make the plugin report all problems as broken links."
 msgstr ""
 
-#: legacy/core/core.php:1381
-#: legacy/core/core.php:1385
+#: legacy/core/core.php:1380
+#: legacy/core/core.php:1384
 msgid "YouTube API Key"
 msgstr ""
 
-#: legacy/core/core.php:1395
+#: legacy/core/core.php:1394
 #, php-format
 msgid "Use your own %1$sapi key%2$s for checking youtube links."
 msgstr ""
 
-#: legacy/core/core.php:1402
+#: legacy/core/core.php:1401
 msgid "Post Modified Date"
 msgstr ""
 
-#: legacy/core/core.php:1407
+#: legacy/core/core.php:1406
 msgid "Disable post modified date change when link is edited"
 msgstr ""
 
-#: legacy/core/core.php:1422
+#: legacy/core/core.php:1421
 msgid "Look for links in"
 msgstr ""
 
-#: legacy/core/core.php:1439
+#: legacy/core/core.php:1438
 msgid "Post statuses"
 msgstr ""
 
-#: legacy/core/core.php:1473
+#: legacy/core/core.php:1472
 msgid "Link types"
 msgstr ""
 
-#: legacy/core/core.php:1479
+#: legacy/core/core.php:1478
 msgid "Error : All link parsers missing!"
 msgstr ""
 
-#: legacy/core/core.php:1486
+#: legacy/core/core.php:1485
 msgid "Exclusion list"
 msgstr ""
 
-#: legacy/core/core.php:1489
+#: legacy/core/core.php:1488
 msgid "Don't check links where the URL contains any of these words (one per line):"
 msgstr ""
 
-#: legacy/core/core.php:1498
+#: legacy/core/core.php:1497
 msgid "Enter one URL fragment per line. Links containing any of these fragments will be excluded from checking."
 msgstr ""
 
-#: legacy/core/core.php:1512
+#: legacy/core/core.php:1511
 msgid "Check links using"
 msgstr ""
 
-#: legacy/core/core.php:1532
+#: legacy/core/core.php:1531
 #: legacy/includes/links.php:1072
 msgid "Timeout"
 msgstr ""
 
-#: legacy/core/core.php:1535
+#: legacy/core/core.php:1534
 msgid "Timeout in seconds:"
 msgstr ""
 
-#: legacy/core/core.php:1538
-#: legacy/core/core.php:1628
+#: legacy/core/core.php:1537
+#: legacy/core/core.php:1627
 msgid "seconds"
 msgstr ""
 
-#: legacy/core/core.php:1540
+#: legacy/core/core.php:1539
 msgid "Links that take longer than this to load will be marked as broken."
 msgstr ""
 
-#: legacy/core/core.php:1547
+#: legacy/core/core.php:1546
 msgid "Link monitor"
 msgstr ""
 
-#: legacy/core/core.php:1560
+#: legacy/core/core.php:1559
 msgid "Run continuously while the Dashboard is open"
 msgstr ""
 
-#: legacy/core/core.php:1573
+#: legacy/core/core.php:1572
 msgid "Run hourly in the background"
 msgstr ""
 
-#: legacy/core/core.php:1581
+#: legacy/core/core.php:1580
 msgid "Show the dashboard widget for"
 msgstr ""
 
-#: legacy/core/core.php:1586
+#: legacy/core/core.php:1585
 msgctxt "dashboard widget visibility"
 msgid "Administrator"
 msgstr ""
 
-#: legacy/core/core.php:1587
+#: legacy/core/core.php:1586
 msgctxt "dashboard widget visibility"
 msgid "Editor and above"
 msgstr ""
 
-#: legacy/core/core.php:1588
+#: legacy/core/core.php:1587
 msgctxt "dashboard widget visibility"
 msgid "Nobody (disables the widget)"
 msgstr ""
 
-#: legacy/core/core.php:1604
+#: legacy/core/core.php:1603
 msgctxt "settings page"
 msgid "Show link actions"
 msgstr ""
 
-#: legacy/core/core.php:1622
+#: legacy/core/core.php:1621
 msgid "Max. execution time"
 msgstr ""
 
-#: legacy/core/core.php:1625
+#: legacy/core/core.php:1624
 msgid "Maximum execution time in seconds:"
 msgstr ""
 
-#: legacy/core/core.php:1632
+#: legacy/core/core.php:1631
 msgid "The plugin works by periodically launching a background job that parses your posts for links, checks the discovered URLs, and performs other time-consuming tasks. Here you can set for how long, at most, the link monitor may run each time before stopping."
 msgstr ""
 
-#: legacy/core/core.php:1641
+#: legacy/core/core.php:1640
 msgid "Server load limit"
 msgstr ""
 
-#: legacy/core/core.php:1652
+#: legacy/core/core.php:1651
 msgid "Server load limit:"
 msgstr ""
 
-#: legacy/core/core.php:1658
+#: legacy/core/core.php:1657
 #, php-format
 msgid "Current load : %s"
 msgstr ""
 
-#: legacy/core/core.php:1663
+#: legacy/core/core.php:1662
 #, php-format
 msgid "Link checking will be suspended if the average <a href=\"%s\">server load</a> rises above this number. Leave this field blank to disable load limiting."
 msgstr ""
 
-#: legacy/core/core.php:1672
+#: legacy/core/core.php:1671
 msgid "Not available"
 msgstr ""
 
-#: legacy/core/core.php:1674
+#: legacy/core/core.php:1673
 msgid "Load limiting only works on Linux-like systems where <code>/proc/loadavg</code> is present and accessible."
 msgstr ""
 
-#: legacy/core/core.php:1682
+#: legacy/core/core.php:1681
 msgid "Target resource usage"
 msgstr ""
 
-#: legacy/core/core.php:1688
+#: legacy/core/core.php:1687
 msgid "Target resource usage percentage:"
 msgstr ""
 
-#: legacy/core/core.php:1701
+#: legacy/core/core.php:1700
 msgid "Logging"
 msgstr ""
 
-#: legacy/core/core.php:1707
+#: legacy/core/core.php:1706
 msgid "Enable logging"
 msgstr ""
 
-#: legacy/core/core.php:1714
+#: legacy/core/core.php:1713
 msgid "Log file location"
 msgstr ""
 
-#: legacy/core/core.php:1723
+#: legacy/core/core.php:1722
 msgctxt "log file location"
 msgid "Default"
 msgstr ""
 
-#: legacy/core/core.php:1739
+#: legacy/core/core.php:1738
 msgctxt "log file location"
 msgid "Custom"
 msgstr ""
 
-#: legacy/core/core.php:1743
+#: legacy/core/core.php:1742
 msgid "Custom log file name"
 msgstr ""
 
 #. translators: %s: log directory path.
-#: legacy/core/core.php:1749
+#: legacy/core/core.php:1748
 #, php-format
 msgid "Enter a file name ending in .txt. The file is always kept in %s."
 msgstr ""
 
-#: legacy/core/core.php:1758
+#: legacy/core/core.php:1757
 msgid "Log file clear schedule"
 msgstr ""
 
-#: legacy/core/core.php:1764
+#: legacy/core/core.php:1763
 msgid "Clear log file schedule:"
 msgstr ""
 
-#: legacy/core/core.php:1767
+#: legacy/core/core.php:1766
 #: legacy/includes/admin/table-printer.php:586
 msgid "Never"
 msgstr ""
 
-#: legacy/core/core.php:1789
+#: legacy/core/core.php:1788
 msgid "Forced recheck"
 msgstr ""
 
-#: legacy/core/core.php:1792
+#: legacy/core/core.php:1791
 msgid "Re-check all pages"
 msgstr ""
 
-#: legacy/core/core.php:1797
+#: legacy/core/core.php:1796
 msgid "The \"Nuclear Option\". Click this button to make the plugin empty its link database and recheck the entire site from scratch."
 msgstr ""
 
-#: legacy/core/core.php:1810
+#: legacy/core/core.php:1809
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/saveScheduleButton.js:26
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/saveScheduleButton.js:32
 msgid "Save Changes"
 msgstr ""
 
-#: legacy/core/core.php:1861
+#: legacy/core/core.php:1860
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/activeScheduleRow.js:354
 #: app/admin-pages/cloud-page/assets/js/layouts/dashboard/components/scheduleModal.js:31
 msgid "Configure"
 msgstr ""
 
-#: legacy/core/core.php:1969
+#: legacy/core/core.php:1968
 msgid "Enter the names of custom fields you want to check (one per line). If a field contains HTML code, prefix its name with <code>html:</code>. For example, <code>html:field_name</code>."
 msgstr ""
 
-#: legacy/core/core.php:1984
-msgid "Enter the keys of acf fields you want to check (one per line). If a field contains HTML code, prefix its name with <code>html:</code>. For example, <code>html:field_586a3eaa4091b</code>."
+#: legacy/core/core.php:1983
+msgid "ACF fields are checked automatically. Optionally enter field keys to force a format (one per line). If a field contains HTML code, prefix its name with <code>html:</code>. For example, <code>html:field_586a3eaa4091b</code>."
 msgstr ""
 
-#: legacy/core/core.php:2123
-#: legacy/core/core.php:2231
-#: legacy/core/core.php:2263
+#: legacy/core/core.php:2122
+#: legacy/core/core.php:2230
+#: legacy/core/core.php:2262
 #, php-format
 msgid "Database error : %s"
 msgstr ""
 
-#: legacy/core/core.php:2198
+#: legacy/core/core.php:2197
 msgid "You must enter a filter name!"
 msgstr ""
 
-#: legacy/core/core.php:2202
+#: legacy/core/core.php:2201
 msgid "Invalid search query."
 msgstr ""
 
-#: legacy/core/core.php:2216
+#: legacy/core/core.php:2215
 msgid "Invalid search query: contains forbidden parameters."
 msgstr ""
 
-#: legacy/core/core.php:2225
+#: legacy/core/core.php:2224
 #, php-format
 msgid "Filter \"%s\" created"
 msgstr ""
 
-#: legacy/core/core.php:2253
+#: legacy/core/core.php:2252
 msgid "Filter ID not specified."
 msgstr ""
 
-#: legacy/core/core.php:2260
+#: legacy/core/core.php:2259
 msgid "Filter deleted"
 msgstr ""
 
-#: legacy/core/core.php:2316
+#: legacy/core/core.php:2315
 #, php-format
 msgid "Replaced %d redirect with a direct link"
 msgid_plural "Replaced %d redirects with direct links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2327
+#: legacy/core/core.php:2326
 #, php-format
 msgid "Failed to fix %d redirect"
 msgid_plural "Failed to fix %d redirects"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2345
+#: legacy/core/core.php:2344
 msgid "None of the selected links are redirects!"
 msgstr ""
 
-#: legacy/core/core.php:2439
+#: legacy/core/core.php:2438
 #, php-format
 msgid "%d link updated."
 msgid_plural "%d links updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2450
+#: legacy/core/core.php:2449
 #, php-format
 msgid "Failed to update %d link."
 msgid_plural "Failed to update %d links."
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2558
+#: legacy/core/core.php:2557
 #, php-format
 msgid "%d link removed"
 msgid_plural "%d links removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2569
+#: legacy/core/core.php:2568
 #, php-format
 msgid "Failed to remove %d link"
 msgid_plural "Failed to remove %d links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2691
+#: legacy/core/core.php:2690
 #, php-format
 msgid "%d item was skipped because it can't be moved to the Trash. You need to delete it manually."
 msgid_plural "%d items were skipped because they can't be moved to the Trash. You need to delete them manually."
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2713
+#: legacy/core/core.php:2712
 msgid "Didn't find anything to delete!"
 msgstr ""
 
-#: legacy/core/core.php:2752
+#: legacy/core/core.php:2751
 #, php-format
 msgid "%d link scheduled for rechecking"
 msgid_plural "%d links scheduled for rechecking"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2802
-#: legacy/core/core.php:3722
+#: legacy/core/core.php:2801
+#: legacy/core/core.php:3721
 msgid "This link was manually marked as working by the user."
 msgstr ""
 
-#: legacy/core/core.php:2810
-#: legacy/core/core.php:2874
+#: legacy/core/core.php:2809
+#: legacy/core/core.php:2873
 #, php-format
 msgid "Couldn't modify link %d"
 msgstr ""
 
-#: legacy/core/core.php:2821
+#: legacy/core/core.php:2820
 #, php-format
 msgid "%d link marked as not broken"
 msgid_plural "%d links marked as not broken"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2885
+#: legacy/core/core.php:2884
 #, php-format
 msgid "%d link dismissed"
 msgid_plural "%d links dismissed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:2955
+#: legacy/core/core.php:2954
 msgid "The \"Warnings\" page lists problems that are probably temporary or suspected to be false positives.<br> Warnings that persist for a long time will usually be reclassified as broken links."
 msgstr ""
 
-#: legacy/core/core.php:2960
+#: legacy/core/core.php:2959
 msgctxt "admin notice under Tools - Broken links - Warnings"
 msgid "Hide notice"
 msgstr ""
 
-#: legacy/core/core.php:2966
+#: legacy/core/core.php:2965
 msgctxt "a link from the admin notice under Tools - Broken links - Warnings"
 msgid "Change warning settings"
 msgstr ""
 
-#: legacy/core/core.php:2991
+#: legacy/core/core.php:2990
 msgid "Table columns"
 msgstr ""
 
-#: legacy/core/core.php:3010
+#: legacy/core/core.php:3009
 msgid "Show on screen"
 msgstr ""
 
-#: legacy/core/core.php:3017
+#: legacy/core/core.php:3016
 msgid "links"
 msgstr ""
 
-#: legacy/core/core.php:3018
+#: legacy/core/core.php:3017
 #: legacy/includes/admin/table-printer.php:209
 msgid "Apply"
 msgstr ""
 
-#: legacy/core/core.php:3022
+#: legacy/core/core.php:3021
 msgid "Misc"
 msgstr ""
 
-#: legacy/core/core.php:3037
+#: legacy/core/core.php:3036
 #, php-format
 msgid "Highlight links broken for at least %s days"
 msgstr ""
 
-#: legacy/core/core.php:3046
+#: legacy/core/core.php:3045
 msgid "Color-code status codes"
 msgstr ""
 
-#: legacy/core/core.php:3559
+#: legacy/core/core.php:3558
 msgid "View broken links"
 msgstr ""
 
-#: legacy/core/core.php:3560
+#: legacy/core/core.php:3559
 #, php-format
 msgid "Found %d broken link"
 msgid_plural "Found %d broken links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:3566
+#: legacy/core/core.php:3565
 msgid "No broken links found."
 msgstr ""
 
-#: legacy/core/core.php:3573
+#: legacy/core/core.php:3572
 #, php-format
 msgid "%d URL in the work queue"
 msgid_plural "%d URLs in the work queue"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:3577
+#: legacy/core/core.php:3576
 msgid "No URLs in the work queue."
 msgstr ""
 
-#: legacy/core/core.php:3583
+#: legacy/core/core.php:3582
 #, php-format
 msgctxt "for the \"Detected X unique URLs in Y links\" message"
 msgid "%d unique URL"
@@ -1693,7 +1693,7 @@ msgid_plural "%d unique URLs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:3587
+#: legacy/core/core.php:3586
 #, php-format
 msgctxt "for the \"Detected X unique URLs in Y links\" message"
 msgid "%d link"
@@ -1701,199 +1701,199 @@ msgid_plural "%d links"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:3593
+#: legacy/core/core.php:3592
 #, php-format
 msgid "Detected %1$s in %2$s and still searching..."
 msgstr ""
 
-#: legacy/core/core.php:3599
+#: legacy/core/core.php:3598
 #, php-format
 msgid "Detected %1$s in %2$s."
 msgstr ""
 
-#: legacy/core/core.php:3606
+#: legacy/core/core.php:3605
 msgid "Searching your blog for links..."
 msgstr ""
 
-#: legacy/core/core.php:3608
+#: legacy/core/core.php:3607
 msgid "No links detected."
 msgstr ""
 
-#: legacy/core/core.php:3645
+#: legacy/core/core.php:3644
 msgctxt "current load"
 msgid "Unknown"
 msgstr ""
 
-#: legacy/core/core.php:3714
-#: legacy/core/core.php:3761
-#: legacy/core/core.php:3903
-#: legacy/core/core.php:4024
-#: legacy/core/core.php:4097
-#: legacy/core/core.php:4181
+#: legacy/core/core.php:3713
+#: legacy/core/core.php:3760
+#: legacy/core/core.php:3902
+#: legacy/core/core.php:4023
+#: legacy/core/core.php:4096
+#: legacy/core/core.php:4180
 #, php-format
 msgid "Oops, I can't find the link %d"
 msgstr ""
 
-#: legacy/core/core.php:3734
-#: legacy/core/core.php:3775
+#: legacy/core/core.php:3733
+#: legacy/core/core.php:3774
 msgid "Oops, couldn't modify the link!"
 msgstr ""
 
-#: legacy/core/core.php:3737
-#: legacy/core/core.php:3778
-#: legacy/core/core.php:4062
-#: legacy/core/core.php:4084
-#: legacy/core/core.php:4168
+#: legacy/core/core.php:3736
+#: legacy/core/core.php:3777
+#: legacy/core/core.php:4061
+#: legacy/core/core.php:4083
+#: legacy/core/core.php:4167
 msgid "Error : link_id not specified"
 msgstr ""
 
-#: legacy/core/core.php:3860
+#: legacy/core/core.php:3859
 #, php-format
 msgid "%d link was skipped because you are not allowed to edit every item it appears in."
 msgid_plural "%d links were skipped because you are not allowed to edit every item they appear in."
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:3890
+#: legacy/core/core.php:3889
 msgid "Error : link_id or new_url not specified"
 msgstr ""
 
-#: legacy/core/core.php:3920
-#: legacy/core/core.php:3934
+#: legacy/core/core.php:3919
+#: legacy/core/core.php:3933
 msgid "Oops, the new URL is invalid!"
 msgstr ""
 
-#: legacy/core/core.php:3954
+#: legacy/core/core.php:3953
 #: legacy/includes/admin/links-page-js.php:302
 msgid "An unexpected error occurred!"
 msgstr ""
 
-#: legacy/core/core.php:4041
+#: legacy/core/core.php:4040
 msgid "An unexpected error occured!"
 msgstr ""
 
-#: legacy/core/core.php:4217
+#: legacy/core/core.php:4216
 msgid "You don't have sufficient privileges to access this information!"
 msgstr ""
 
-#: legacy/core/core.php:4230
+#: legacy/core/core.php:4229
 msgid "Error : link ID not specified"
 msgstr ""
 
-#: legacy/core/core.php:4244
+#: legacy/core/core.php:4243
 #, php-format
 msgid "Failed to load link details (%s)"
 msgstr ""
 
-#: legacy/core/core.php:4318
+#: legacy/core/core.php:4317
 msgid "PHP version"
 msgstr ""
 
-#: legacy/core/core.php:4324
+#: legacy/core/core.php:4323
 msgid "MySQL version"
 msgstr ""
 
-#: legacy/core/core.php:4337
+#: legacy/core/core.php:4336
 msgid "You have an old version of CURL. Redirect detection may not work properly."
 msgstr ""
 
-#: legacy/core/core.php:4348
-#: legacy/core/core.php:4364
-#: legacy/core/core.php:4369
+#: legacy/core/core.php:4347
+#: legacy/core/core.php:4363
+#: legacy/core/core.php:4368
 msgid "Not installed"
 msgstr ""
 
-#: legacy/core/core.php:4351
+#: legacy/core/core.php:4350
 msgid "CURL version"
 msgstr ""
 
-#: legacy/core/core.php:4357
+#: legacy/core/core.php:4356
 msgid "Installed"
 msgstr ""
 
-#: legacy/core/core.php:4370
+#: legacy/core/core.php:4369
 msgid "You must have either CURL or Snoopy installed for the plugin to work!"
 msgstr ""
 
-#: legacy/core/core.php:4380
+#: legacy/core/core.php:4379
 msgid "On"
 msgstr ""
 
-#: legacy/core/core.php:4381
+#: legacy/core/core.php:4380
 msgid "Redirects may be detected as broken links when safe_mode is on."
 msgstr ""
 
-#: legacy/core/core.php:4386
-#: legacy/core/core.php:4400
+#: legacy/core/core.php:4385
+#: legacy/core/core.php:4399
 msgid "Off"
 msgstr ""
 
-#: legacy/core/core.php:4394
+#: legacy/core/core.php:4393
 #, php-format
 msgid "On ( %s )"
 msgstr ""
 
-#: legacy/core/core.php:4395
+#: legacy/core/core.php:4394
 msgid "Redirects may be detected as broken links when open_basedir is on."
 msgstr ""
 
-#: legacy/core/core.php:4407
+#: legacy/core/core.php:4406
 #, php-format
 msgid "%s seconds"
 msgstr ""
 
-#: legacy/core/core.php:4413
+#: legacy/core/core.php:4412
 msgid "Database character set"
 msgstr ""
 
-#: legacy/core/core.php:4432
+#: legacy/core/core.php:4431
 msgid "If this value is zero even after several page reloads you have probably encountered a bug."
 msgstr ""
 
-#: legacy/core/core.php:4573
-#: legacy/core/core.php:4699
+#: legacy/core/core.php:4572
+#: legacy/core/core.php:4698
 #, php-format
 msgid "[%s] Broken links detected"
 msgstr ""
 
-#: legacy/core/core.php:4578
+#: legacy/core/core.php:4577
 #, php-format
 msgid "Broken Link Checker has detected %d new broken link on your site."
 msgid_plural "Broken Link Checker has detected %d new broken links on your site."
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:4610
+#: legacy/core/core.php:4609
 #, php-format
 msgid "Here's a list of the first %d broken links:"
 msgid_plural "Here's a list of the first %d broken links:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: legacy/core/core.php:4619
+#: legacy/core/core.php:4618
 msgid "Here's a list of the new broken links: "
 msgstr ""
 
-#: legacy/core/core.php:4629
+#: legacy/core/core.php:4628
 #, php-format
 msgid "Link text : %s"
 msgstr ""
 
-#: legacy/core/core.php:4631
+#: legacy/core/core.php:4630
 #, php-format
 msgid "Link URL : <a href=\"%1$s\">%2$s</a>"
 msgstr ""
 
-#: legacy/core/core.php:4632
+#: legacy/core/core.php:4631
 #, php-format
 msgid "Source : View: %s | Edit: %s"
 msgstr ""
 
-#: legacy/core/core.php:4646
+#: legacy/core/core.php:4645
 msgid "You can see all broken links here:"
 msgstr ""
 
-#: legacy/core/core.php:4704
+#: legacy/core/core.php:4703
 #, php-format
 msgid "Broken Link Checker has detected %d new broken link in your posts."
 msgid_plural "Broken Link Checker has detected %d new broken links in your posts."
@@ -2294,7 +2294,7 @@ msgid "Use this URL"
 msgstr ""
 
 #: legacy/includes/any-post.php:579
-#: legacy/modules/containers/acf_field.php:248
+#: legacy/modules/containers/acf_field.php:309
 #: legacy/modules/containers/blogroll.php:46
 #: legacy/modules/containers/comment.php:168
 #: legacy/modules/containers/custom_field.php:252
@@ -2303,26 +2303,26 @@ msgid "Edit"
 msgstr ""
 
 #: legacy/includes/any-post.php:593
-#: legacy/modules/containers/acf_field.php:258
+#: legacy/modules/containers/acf_field.php:319
 #: legacy/modules/containers/custom_field.php:264
 msgid "Move this item to the Trash"
 msgstr ""
 
 #: legacy/includes/any-post.php:595
-#: legacy/modules/containers/acf_field.php:258
+#: legacy/modules/containers/acf_field.php:319
 #: legacy/modules/containers/custom_field.php:266
 #: legacy/modules/containers/custom_taxonomy/trait-blc-taxonomy-container-ui.php:89
 msgid "Trash"
 msgstr ""
 
 #: legacy/includes/any-post.php:600
-#: legacy/modules/containers/acf_field.php:260
+#: legacy/modules/containers/acf_field.php:321
 #: legacy/modules/containers/custom_field.php:271
 msgid "Delete this item permanently"
 msgstr ""
 
 #: legacy/includes/any-post.php:602
-#: legacy/modules/containers/acf_field.php:260
+#: legacy/modules/containers/acf_field.php:321
 #: legacy/modules/containers/blogroll.php:47
 #: legacy/modules/containers/custom_field.php:273
 msgid "Delete"
@@ -2345,7 +2345,7 @@ msgid "View &#8220;%s&#8221;"
 msgstr ""
 
 #: legacy/includes/any-post.php:625
-#: legacy/modules/containers/acf_field.php:264
+#: legacy/modules/containers/acf_field.php:325
 #: legacy/modules/containers/comment.php:181
 #: legacy/modules/containers/custom_field.php:278
 #: legacy/modules/containers/custom_taxonomy/trait-blc-taxonomy-container-ui.php:98
@@ -2357,7 +2357,7 @@ msgid "View this item"
 msgstr ""
 
 #: legacy/includes/any-post.php:652
-#: legacy/modules/containers/acf_field.php:248
+#: legacy/modules/containers/acf_field.php:309
 #: legacy/modules/containers/custom_field.php:252
 msgid "Edit this item"
 msgstr ""
@@ -2375,7 +2375,7 @@ msgstr ""
 
 #. translators: %1$s: post title, %2$d: post ID.
 #: legacy/includes/any-post.php:842
-#: legacy/modules/containers/acf_field.php:345
+#: legacy/modules/containers/acf_field.php:406
 #: legacy/modules/containers/custom_field.php:359
 #: legacy/modules/containers/custom_taxonomy/class-blc-taxonomy-container.php:236
 #, php-format
@@ -2384,7 +2384,7 @@ msgstr ""
 
 #. translators: %1$s: post title, %2$d: post ID.
 #: legacy/includes/any-post.php:861
-#: legacy/modules/containers/acf_field.php:359
+#: legacy/modules/containers/acf_field.php:420
 #: legacy/modules/containers/custom_field.php:378
 #: legacy/modules/containers/custom_taxonomy/class-blc-taxonomy-container.php:254
 #, php-format
@@ -2393,7 +2393,7 @@ msgstr ""
 
 #. translators: %1$s: post title, %2$d: post ID.
 #: legacy/includes/any-post.php:881
-#: legacy/modules/containers/acf_field.php:371
+#: legacy/modules/containers/acf_field.php:432
 #: legacy/modules/containers/custom_field.php:397
 #: legacy/modules/containers/custom_taxonomy/class-blc-taxonomy-container.php:274
 #, php-format
@@ -2693,8 +2693,8 @@ msgid "Unknown"
 msgstr ""
 
 #: legacy/includes/links.php:1068
-#: legacy/modules/checkers/http.php:788
-#: legacy/modules/checkers/http.php:792
+#: legacy/modules/checkers/http.php:789
+#: legacy/modules/checkers/http.php:793
 #: legacy/modules/extras/mediafire.php:115
 #: legacy/modules/extras/youtube.php:143
 #: legacy/modules/extras/youtube.php:238
@@ -2832,62 +2832,62 @@ msgid "Broken Link Checker installation failed. Try deactivating and then reacti
 msgstr ""
 
 #: legacy/modules/checkers/http.php:572
-#: legacy/modules/checkers/http.php:1107
+#: legacy/modules/checkers/http.php:1108
 msgid "Invalid URL"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:688
-#: legacy/modules/checkers/http.php:1219
+#: legacy/modules/checkers/http.php:689
+#: legacy/modules/checkers/http.php:1221
 msgid "Unsafe Redirect"
 msgstr ""
 
 #. translators: %s: host name of the redirect target that was refused.
-#: legacy/modules/checkers/http.php:693
-#: legacy/modules/checkers/http.php:1224
+#: legacy/modules/checkers/http.php:694
+#: legacy/modules/checkers/http.php:1226
 #, php-format
 msgid "Refused to follow a redirect to \"%s\" because it resolves to a private, loopback or otherwise reserved address."
 msgstr ""
 
-#: legacy/modules/checkers/http.php:751
-#: legacy/modules/checkers/http.php:1509
+#: legacy/modules/checkers/http.php:752
+#: legacy/modules/checkers/http.php:1511
 msgid "TLS Certificate Could Not Be Verified"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:759
-#: legacy/modules/checkers/http.php:1351
-#: legacy/modules/checkers/http.php:1364
-#: legacy/modules/checkers/http.php:1507
+#: legacy/modules/checkers/http.php:760
+#: legacy/modules/checkers/http.php:1353
+#: legacy/modules/checkers/http.php:1366
+#: legacy/modules/checkers/http.php:1509
 msgid "Connection Destination Could Not Be Verified"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:765
+#: legacy/modules/checkers/http.php:766
 msgid "Server Not Found"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:781
+#: legacy/modules/checkers/http.php:782
 msgid "Connection Failed"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:834
-#: legacy/modules/checkers/http.php:1248
+#: legacy/modules/checkers/http.php:835
+#: legacy/modules/checkers/http.php:1250
 #, php-format
 msgid "HTTP code : %d"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:836
-#: legacy/modules/checkers/http.php:1250
+#: legacy/modules/checkers/http.php:837
+#: legacy/modules/checkers/http.php:1252
 msgid "(No response)"
 msgstr ""
 
-#: legacy/modules/checkers/http.php:854
+#: legacy/modules/checkers/http.php:855
 msgid "Most likely the connection timed out or the domain doesn't exist."
 msgstr ""
 
-#: legacy/modules/checkers/http.php:1268
+#: legacy/modules/checkers/http.php:1270
 msgid "Request timed out."
 msgstr ""
 
-#: legacy/modules/checkers/http.php:1273
+#: legacy/modules/checkers/http.php:1275
 msgid "Using WP HTTP"
 msgstr ""
 
@@ -2907,25 +2907,31 @@ msgstr ""
 msgid "Taxonomy '%s' is not registered. The term relationship may be orphaned."
 msgstr ""
 
-#: legacy/modules/containers/acf_field.php:102
+#. translators: %1$s: field name, %2$s: meta type, %3$d: object id.
+#: legacy/modules/containers/acf_field.php:146
+#, php-format
+msgid "Failed to update the nested meta field '%1$s' on %2$s [%3$d]"
+msgstr ""
+
+#: legacy/modules/containers/acf_field.php:163
 #: legacy/modules/containers/custom_field.php:107
 #, php-format
 msgid "Failed to update the meta field '%1$s' on %2$s [%3$d]"
 msgstr ""
 
-#: legacy/modules/containers/acf_field.php:132
+#: legacy/modules/containers/acf_field.php:199
 #: legacy/modules/containers/custom_field.php:137
 #, php-format
 msgid "Failed to delete the meta field '%1$s' on %2$s [%3$d]"
 msgstr ""
 
-#: legacy/modules/containers/acf_field.php:234
+#: legacy/modules/containers/acf_field.php:295
 #: legacy/modules/containers/custom_field.php:238
 #: legacy/modules/containers/custom_taxonomy/trait-blc-taxonomy-container-ui.php:43
 msgid "Edit this post"
 msgstr ""
 
-#: legacy/modules/containers/acf_field.php:264
+#: legacy/modules/containers/acf_field.php:325
 #: legacy/modules/containers/custom_field.php:278
 #, php-format
 msgid "View \"%s\""
@@ -3155,6 +3161,10 @@ msgstr ""
 
 #: legacy/modules/extras/youtube.php:269
 msgid "Unknown YouTube API response received."
+msgstr ""
+
+#: legacy/modules/parsers/acf-block.php:234
+msgid "Could not process the ACF blocks. The link was not changed."
 msgstr ""
 
 #: legacy/modules/parsers/acf_field.php:120

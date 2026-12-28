@@ -891,15 +891,14 @@ if ( ! class_exists( 'wsBrokenLinkChecker' ) ) {
 				}
 
 				/*
-				If the list of acf fields was modified then we MUST resynchronize or
-				acf fields linked with existing posts may not be detected. This is somewhat
-				inefficient.
+				If the list of acf fields was modified then every post MUST be parsed again,
+				including unmodified ones, or acf fields linked with existing posts may not
+				be detected. This is somewhat inefficient.
 				*/
 				if ( ( count( $acf_fields_diff1 ) > 0 ) || ( count( $acf_fields_diff2 ) > 0 ) ) {
 					$manager = blcContainerHelper::get_manager( 'acf_field' );
-					if ( ! is_null( $manager ) ) {
-						$manager->resynch();
-						blc_got_unsynched_items();
+					if ( $manager ) {
+						$manager->activated();
 					}
 				}
 
@@ -1981,7 +1980,7 @@ if ( ! class_exists( 'wsBrokenLinkChecker' ) ) {
 		}
 
 		function make_acf_field_input( $html, $current_settings ) {
-			$html .= '<span class="description">' . __( 'Enter the keys of acf fields you want to check (one per line). If a field contains HTML code, prefix its name with <code>html:</code>. For example, <code>html:field_586a3eaa4091b</code>.', 'broken-link-checker' ) . '</span>';
+			$html .= '<span class="description">' . __( 'ACF fields are checked automatically. Optionally enter field keys to force a format (one per line). If a field contains HTML code, prefix its name with <code>html:</code>. For example, <code>html:field_586a3eaa4091b</code>.', 'broken-link-checker' ) . '</span>';
 			$html .= '<br><textarea name="blc_acf_fields" id="blc_acf_fields" cols="45" rows="4">';
 			if ( isset( $current_settings['acf_fields'] ) ) {
 				$html .= esc_textarea( implode( "\n", $current_settings['acf_fields'] ) );
